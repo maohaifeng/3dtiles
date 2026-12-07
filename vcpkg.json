@@ -31,7 +31,11 @@
     "glm",
     "meshoptimizer",
     "nlohmann-json",
-    "osg",
+    {
+      "name": "osg",
+      "default-features": false,
+      "features": ["freetype", "nvtt", "openexr", "plugins"]
+    },
     "spdlog",
     "sqlite3",
     "stb",

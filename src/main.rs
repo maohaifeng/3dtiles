@@ -470,8 +470,10 @@ fn convert_gltf(src: &str, dest: &str) {
         return;
     }
     unsafe {
+        // 输入路径必须以 NUL 结尾传给 C++（否则 C++ 侧 std::string 读取越界，路径尾部出现随机字符）
+        let c_src = CString::new(src).unwrap();
         let c_str = CString::new(dest).unwrap();
-        let ret = osgb::osgb2glb(src.as_ptr(), c_str.as_ptr() as *const u8);
+        let ret = osgb::osgb2glb(c_src.as_ptr() as *const u8, c_str.as_ptr() as *const u8);
         if !ret {
             error!("convert failed");
         } else {

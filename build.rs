@@ -246,6 +246,9 @@ fn build_linux_unknown() {
     println!("cargo:rustc-link-lib=osgdb_rgb");
     println!("cargo:rustc-link-lib=osgdb_png");
     println!("cargo:rustc-link-lib=osgdb_osg");
+    // 通用模型格式插件（OBJ/3DS）——配合 osgb23dtile.cpp 中的 USE_OSGPLUGIN 静态注册
+    println!("cargo:rustc-link-lib=osgdb_obj");
+    println!("cargo:rustc-link-lib=osgdb_3ds");
     println!("cargo:rustc-link-lib=osgdb_serializers_osg");
     println!("cargo:rustc-link-lib=osgUtil");
     println!("cargo:rustc-link-lib=osgDB");

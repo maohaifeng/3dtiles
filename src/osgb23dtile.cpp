@@ -51,6 +51,9 @@ USE_OSGPLUGIN(rgb)
 USE_OSGPLUGIN(tga)
 USE_OSGPLUGIN(jpeg)
 USE_OSGPLUGIN(png)
+// 通用模型格式（OBJ/3DS）需要显式静态注册，否则 Linux 下 readNodeFiles 无法识别
+USE_OSGPLUGIN(obj)
+USE_OSGPLUGIN(3ds)
 USE_SERIALIZER_WRAPPER_LIBRARY(osg)
 #endif
 
