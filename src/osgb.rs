@@ -30,6 +30,9 @@ extern "C" {
 
     pub fn osgb2glb(name_in: *const u8, name_out: *const u8) -> bool;
 
+    /// 将 glTF 2.0 文本（.gltf）真正转换为合法 GLB 二进制（tinygltf LoadASCII + WriteBinary）
+    pub fn gltf_text_to_glb(name_in: *const u8, name_out: *const u8) -> bool;
+
 	fn transform_c(radian_x: f64, radian_y: f64, height_min: f64, ptr: *mut f64);
 
 	fn transform_c_with_enu_offset(center_x: f64, center_y: f64, height_min: f64,

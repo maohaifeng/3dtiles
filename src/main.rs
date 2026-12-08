@@ -460,15 +460,29 @@ fn convert_gltf(src: &str, dest: &str) {
         error!("output format not support now: {}", dest);
         return;
     }
-    // GLB/GLTF 输入本身已是目标格式：OSG 静态构建无 gltf 插件，readNodeFiles 无法读取。
-    // 直接复制为输出（必要时保证父目录存在），产出合法 glTF 二进制，符合「GLB/GLTF 切片」产品语义。
-    if src.ends_with(".glb") || src.ends_with(".gltf") {
-        if let Some(parent) = std::path::Path::new(dest).parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
+    if let Some(parent) = std::path::Path::new(dest).parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if src.ends_with(".glb") {
+        // GLB 输入本身已是合法 glTF 二进制：直接复制（OSG 静态构建无 gltf 插件，readNodeFiles 无法读取）。
         match std::fs::copy(src, dest) {
             Ok(n) => info!("task over (glb passthrough, {} bytes)", n),
             Err(e) => error!("glb copy failed: {}", e),
+        }
+        return;
+    }
+    if src.ends_with(".gltf") {
+        // glTF 2.0 文本输入：必须真正转成 GLB 二进制，不能复制（否则产物是 JSON 文本，
+        // 扩展名虽为 .glb 却没有 'glTF' magic，三维可视化加载失败）。
+        // 用 tinygltf（已在 C++ 侧链接）LoadASCIIFromFile + WriteGltfSceneToFile(writeBinary=true)。
+        unsafe {
+            let c_src = CString::new(src).unwrap();
+            let c_dest = CString::new(dest).unwrap();
+            if osgb::gltf_text_to_glb(c_src.as_ptr() as *const u8, c_dest.as_ptr() as *const u8) {
+                info!("task over (gltf text -> glb binary)");
+            } else {
+                error!("gltf text to glb failed");
+            }
         }
         return;
     }

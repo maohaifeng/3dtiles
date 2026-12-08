@@ -1593,3 +1593,32 @@ osgb2glb(const char* in, const char* out)
     }
     return true;
 }
+
+// 将 glTF 2.0 文本（.gltf，可能含 data-uri / 外部 buffer）真正转换为合法 GLB 二进制。
+// 之前 Rust 层对 .gltf 输入直接复制成 .glb，产物其实是 JSON 文本（首字节 '{'），
+// 不是合法 glTF binary（magic 'glTF'），导致「GLTF 模型转换」产出无效文件。
+extern "C" bool
+gltf_text_to_glb(const char* in, const char* out)
+{
+    tinygltf::TinyGLTF loader;
+    tinygltf::Model model;
+    std::string err, warn;
+    std::string in_path = osg_string(in);
+    std::string out_path = osg_string(out);
+
+    bool ok = loader.LoadASCIIFromFile(&model, &err, &warn, in_path);
+    if (!warn.empty()) LOG_W("gltf load warn: %s", warn.c_str());
+    if (!ok || !err.empty())
+    {
+        LOG_E("gltf load failed: %s", err.c_str());
+        return false;
+    }
+    // embedImages=true, embedBuffers=true, prettyPrint=false, writeBinary=true
+    bool ret = loader.WriteGltfSceneToFile(&model, out_path, true, true, false, true);
+    if (!ret)
+    {
+        LOG_E("write glb failed: %s", out_path.c_str());
+        return false;
+    }
+    return true;
+}
